@@ -25,8 +25,8 @@ public class FileStorageService {
     }
 
     public String save(MultipartFile file) {
-        String contentType = file.getContentType();
-        if (file.isEmpty() || contentType == null || !contentType.startsWith("image/")) {
+        String contentType = file == null ? null : file.getContentType();
+        if (file == null || file.isEmpty() || contentType == null || !contentType.startsWith("image/")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A valid image is required");
         }
         String original = file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
@@ -45,6 +45,9 @@ public class FileStorageService {
     }
 
     public void delete(String name) {
+        if (name == null || name.isBlank()) {
+            return;
+        }
         try {
             Files.deleteIfExists(root.resolve(name));
         } catch (IOException ignored) {

@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestController
@@ -23,7 +24,12 @@ public class UserController {
     public Map<String, Object> me(Authentication authentication) {
         User u = userRepository.findByEmail(authentication.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
-        return Map.of("id", u.getId(), "email", u.getEmail(),
-                "firstName", u.getFirstName(), "lastName", u.getLastName(), "age", u.getAge());
+        Map<String, Object> profile = new LinkedHashMap<>();
+        profile.put("id", u.getId());
+        profile.put("email", u.getEmail());
+        profile.put("firstName", u.getFirstName());
+        profile.put("lastName", u.getLastName());
+        profile.put("age", u.getAge());
+        return profile;
     }
 }
