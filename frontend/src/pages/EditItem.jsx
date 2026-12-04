@@ -33,6 +33,7 @@ export default function EditItem() {
     <div className="container py-4" style={{ maxWidth: 640 }}>
       <h2 className="mb-4">Edit clothing item</h2>
       {error && <div className="alert alert-danger">{error}</div>}
+      {!item && !error && <p>Loading...</p>}
       {item && (
         <ClothingForm
           initial={{

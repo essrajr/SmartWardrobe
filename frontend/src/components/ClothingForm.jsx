@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getCategories } from "../services/clothesService";
 
 const COLORS = ["black", "white", "gray", "beige", "navy", "brown", "blue",
@@ -13,10 +13,18 @@ export default function ClothingForm({ initial, currentImage, onSubmit, submitLa
   });
   const [image, setImage] = useState(null);
   const [categories, setCategories] = useState([]);
+  const previewUrl = useMemo(() => (image ? URL.createObjectURL(image) : null), [image]);
 
   useEffect(() => {
-    getCategories().then((res) => setCategories(res.data));
+    getCategories()
+      .then((res) => setCategories(res.data))
+      .catch(() => setCategories([]));
   }, []);
+
+  useEffect(() => {
+    if (!previewUrl) return;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -33,13 +41,13 @@ export default function ClothingForm({ initial, currentImage, onSubmit, submitLa
       {currentImage && !image && (
         <img src={currentImage} alt="current" className="img-thumbnail mb-3" style={{ maxHeight: 200 }} />
       )}
-      {image && (
-        <img src={URL.createObjectURL(image)} alt="preview" className="img-thumbnail mb-3" style={{ maxHeight: 200 }} />
+      {previewUrl && (
+        <img src={previewUrl} alt="preview" className="img-thumbnail mb-3" style={{ maxHeight: 200 }} />
       )}
       <div className="mb-3">
         <label className="form-label">Picture {imageRequired ? "" : "(leave empty to keep the current one)"}</label>
         <input type="file" accept="image/*" className="form-control"
-               onChange={(e) => setImage(e.target.files[0])} required={imageRequired} />
+               onChange={(e) => setImage(e.target.files?.[0] || null)} required={imageRequired} />
       </div>
       <div className="mb-3">
         <label className="form-label">Name</label>

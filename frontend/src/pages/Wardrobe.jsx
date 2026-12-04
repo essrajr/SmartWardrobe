@@ -11,7 +11,9 @@ export default function Wardrobe() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    getCategories().then((res) => setCategories(res.data));
+    getCategories()
+      .then((res) => setCategories(res.data))
+      .catch((err) => setError(errorMessage(err)));
   }, []);
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export default function Wardrobe() {
     if (!window.confirm("Delete this item?")) return;
     try {
       await deleteClothing(id);
-      setItems(items.filter((i) => i.id !== id));
+      setItems((prev) => prev.filter((i) => i.id !== id));
     } catch (err) {
       setError(errorMessage(err));
     }

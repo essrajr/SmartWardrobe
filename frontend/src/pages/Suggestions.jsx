@@ -8,14 +8,27 @@ export default function Suggestions() {
   const [params] = useSearchParams();
   const occasion = params.get("occasion");
   const season = params.get("season");
-  const [outfits, setOutfits] = useState(null);
-  const [error, setError] = useState("");
+  const requestKey = `${occasion || ""}|${season || ""}`;
+  const [state, setState] = useState({ key: "", outfits: null, error: "" });
 
   useEffect(() => {
+    if (!occasion) return;
+    let cancelled = false;
     getOutfits(occasion, season)
-      .then((res) => setOutfits(res.data))
-      .catch((err) => setError(errorMessage(err)));
-  }, [occasion, season]);
+      .then((res) => {
+        if (!cancelled) setState({ key: requestKey, outfits: res.data, error: "" });
+      })
+      .catch((err) => {
+        if (!cancelled) setState({ key: requestKey, outfits: null, error: errorMessage(err) });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [occasion, season, requestKey]);
+
+  const isCurrent = state.key === requestKey;
+  const outfits = !occasion ? [] : isCurrent ? state.outfits : null;
+  const error = !occasion ? "Please select an occasion first." : isCurrent ? state.error : "";
 
   return (
     <div className="container py-4">
