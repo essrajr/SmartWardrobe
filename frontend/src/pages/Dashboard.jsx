@@ -3,12 +3,14 @@ import { Link } from "react-router-dom";
 import ClothingCard from "../components/ClothingCard";
 import { useAuth } from "../context/AuthContext";
 import { getCategories, getClothes, getSavedOutfits } from "../services/clothesService";
+import { getColorMeta } from "../utils/colors";
 
 const QUICK_OCCASIONS = [
-  { value: "university", label: "University" },
   { value: "work", label: "Work" },
-  { value: "casual", label: "Casual outing" },
   { value: "party", label: "Party" },
+  { value: "university", label: "University" },
+  { value: "casual", label: "Casual" },
+  { value: "sport", label: "Sport" },
 ];
 
 const CATEGORY_IMAGES = {
@@ -45,20 +47,28 @@ export default function Dashboard() {
   }, []);
 
   const stats = useMemo(() => {
-    if (!items) return { total: null, colors: 0, styles: 0, byCategory: {} };
+    if (!items) return { total: null, colors: 0, styles: 0, byCategory: {}, colorCounts: [] };
     const byCategory = {};
-    const colorSet = new Set();
+    const colorMap = {};
     const styleSet = new Set();
     items.forEach((item) => {
       byCategory[item.category] = (byCategory[item.category] || 0) + 1;
-      if (item.color) colorSet.add(item.color.toLowerCase());
+      if (item.color) {
+        const c = item.color.trim().toLowerCase();
+        colorMap[c] = (colorMap[c] || 0) + 1;
+      }
       if (item.style) styleSet.add(item.style.toLowerCase());
     });
+    const colorCounts = Object.entries(colorMap)
+      .sort((a, b) => b[1] - a[1])
+      .map(([color, count]) => ({ color, count, meta: getColorMeta(color) }));
+
     return {
       total: items.length,
-      colors: colorSet.size,
+      colors: colorCounts.length,
       styles: styleSet.size,
       byCategory,
+      colorCounts,
     };
   }, [items]);
 
@@ -70,70 +80,113 @@ export default function Dashboard() {
         <div>
           <h1 className="sw-page-title">Welcome back, {user.firstName}</h1>
           <p className="sw-page-subtitle">
-            Here is a snapshot of your closet and shortcuts to plan today&apos;s outfit.
+            Your private closet overview, color spectrum, and instant outfit studio.
           </p>
         </div>
         <div className="d-flex flex-wrap gap-2">
-          <Link to="/add" className="sw-btn sw-btn-accent">+ Add item</Link>
+          <Link to="/add" className="sw-btn sw-btn-primary">+ Add item</Link>
           <Link to="/wardrobe" className="sw-btn sw-btn-secondary">Browse wardrobe</Link>
         </div>
       </div>
 
-      <section className="sw-dash-top mb-5">
-        <div className="sw-panel sw-panel-pad d-flex flex-column justify-content-between">
+      <section className="sw-dash-hero mb-5">
+        <div className="sw-panel sw-panel-pad d-flex flex-column justify-content-between gap-4">
           <div>
-            <span style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--sw-ink-muted)" }}>
-              Wardrobe overview
-            </span>
-            <div className="d-flex align-items-baseline gap-3 mt-2">
-              <span className="sw-display sw-tabular" style={{ fontSize: "clamp(2.75rem, 5vw, 3.8rem)" }}>
+            <div className="d-flex align-items-baseline gap-3">
+              <span className="sw-display sw-tabular" style={{ fontSize: "clamp(3rem, 5.2vw, 4.4rem)" }}>
                 {stats.total === null ? "—" : stats.total}
               </span>
-              <span style={{ color: "var(--sw-ink-secondary)", fontSize: "1rem" }}>
-                {stats.total === 1 ? "clothing piece" : "clothing pieces"}
+              <span style={{ color: "var(--sw-ink-secondary)", fontSize: "1.05rem" }}>
+                {stats.total === 1 ? "garment cataloged" : "garments cataloged"}
               </span>
+            </div>
+
+            <div className="d-flex flex-wrap gap-4 mt-4">
+              <div>
+                <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>Colors</div>
+                <div className="sw-tabular" style={{ fontWeight: 500, fontSize: "1.2rem" }}>
+                  {stats.total === null ? "—" : stats.colors}
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>Styles</div>
+                <div className="sw-tabular" style={{ fontWeight: 500, fontSize: "1.2rem" }}>
+                  {stats.total === null ? "—" : stats.styles}
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>Categories</div>
+                <div className="sw-tabular" style={{ fontWeight: 500, fontSize: "1.2rem" }}>
+                  {stats.total === null ? "—" : Object.keys(stats.byCategory).length}
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>Saved outfits</div>
+                <Link to="/saved-outfits" className="sw-tabular" style={{ fontWeight: 500, fontSize: "1.2rem" }}>
+                  {savedCount === null ? "—" : savedCount}
+                </Link>
+              </div>
             </div>
           </div>
 
-          <div className="d-flex flex-wrap gap-4 pt-3 mt-4" style={{ borderTop: "1px solid var(--sw-border)" }}>
-            <div>
-              <div style={{ fontSize: "0.78rem", color: "var(--sw-ink-muted)" }}>Colors</div>
-              <div className="sw-tabular" style={{ fontWeight: 600, fontSize: "1.1rem" }}>
-                {stats.total === null ? "—" : stats.colors}
+          <div>
+            <div className="d-flex justify-content-between align-items-center mb-2">
+              <span style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>
+                Closet color spectrum
+              </span>
+              {stats.colorCounts.length > 0 && (
+                <span style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-secondary)" }}>
+                  Top tone: {stats.colorCounts[0].meta.label}
+                </span>
+              )}
+            </div>
+            {stats.colorCounts.length > 0 ? (
+              <>
+                <div className="sw-spectrum-bar mb-2" aria-label="Color distribution of your wardrobe">
+                  {stats.colorCounts.map(({ color, count, meta }) => (
+                    <div
+                      key={color}
+                      title={`${meta.label}: ${count}`}
+                      style={{
+                        flex: count,
+                        backgroundColor: meta.hex,
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className="d-flex flex-wrap gap-2">
+                  {stats.colorCounts.slice(0, 6).map(({ color, count, meta }) => (
+                    <span key={color} className="sw-chip sw-tabular">
+                      <span
+                        className={`sw-swatch ${meta.light ? "sw-swatch-light" : ""}`}
+                        style={{ backgroundColor: meta.hex }}
+                      />
+                      {meta.label} ({count})
+                    </span>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>
+                Add items to see your wardrobe&apos;s color balance appear here.
               </div>
-            </div>
-            <div>
-              <div style={{ fontSize: "0.78rem", color: "var(--sw-ink-muted)" }}>Styles</div>
-              <div className="sw-tabular" style={{ fontWeight: 600, fontSize: "1.1rem" }}>
-                {stats.total === null ? "—" : stats.styles}
-              </div>
-            </div>
-            <div>
-              <div style={{ fontSize: "0.78rem", color: "var(--sw-ink-muted)" }}>Categories used</div>
-              <div className="sw-tabular" style={{ fontWeight: 600, fontSize: "1.1rem" }}>
-                {stats.total === null ? "—" : Object.keys(stats.byCategory).length}
-              </div>
-            </div>
-            <div>
-              <div style={{ fontSize: "0.78rem", color: "var(--sw-ink-muted)" }}>Saved outfits</div>
-              <Link to="/saved-outfits" className="sw-tabular" style={{ fontWeight: 600, fontSize: "1.1rem" }}>
-                {savedCount === null ? "—" : savedCount}
-              </Link>
-            </div>
+            )}
           </div>
         </div>
 
-        <div
-          className="sw-panel sw-panel-pad d-flex flex-column justify-content-between"
-          style={{ background: "var(--sw-ink)", borderColor: "var(--sw-ink)", color: "#f6f5f2" }}
-        >
-          <div>
-            <span style={{ fontSize: "0.8rem", opacity: 0.7 }}>Outfit planner</span>
-            <h2 className="sw-display mt-1 mb-2" style={{ color: "#ffffff", fontSize: "2rem" }}>
+        <div className="sw-dash-planner">
+          <img
+            src="/editorial/hero-atelier.jpg"
+            alt="Luxury wardrobe atelier"
+            className="sw-dash-planner-bg"
+          />
+          <div className="sw-dash-planner-scrim" aria-hidden="true" />
+          <div className="sw-dash-planner-body">
+            <h2 className="sw-display mb-2" style={{ fontSize: "clamp(1.75rem, 2.8vw, 2.35rem)" }}>
               Where are you heading?
             </h2>
-            <p style={{ opacity: 0.78, fontSize: "0.88rem", marginBottom: "1.1rem" }}>
-              Jump straight to outfit ideas or customize by season.
+            <p style={{ color: "var(--sw-ink-secondary)", fontSize: "0.94rem", marginBottom: "1.1rem" }}>
+              Jump straight to scored looks or customize by season and temperature.
             </p>
             <div className="d-flex flex-wrap gap-2 mb-3">
               {QUICK_OCCASIONS.map((o) => (
@@ -141,36 +194,26 @@ export default function Dashboard() {
                   key={o.value}
                   to={`/suggestions?occasion=${o.value}`}
                   className="sw-btn sw-btn-sm"
-                  style={{
-                    background: "rgba(255,255,255,0.1)",
-                    color: "#ffffff",
-                    borderColor: "rgba(255,255,255,0.18)",
-                  }}
+                  style={{ background: "rgba(227, 226, 218, 0.14)", color: "#ffffff" }}
                 >
                   {o.label}
                 </Link>
               ))}
             </div>
+            <Link to="/occasion" className="sw-btn sw-btn-primary">
+              Open outfit planner
+            </Link>
           </div>
-          <Link
-            to="/occasion"
-            className="sw-btn"
-            style={{ background: "#ffffff", color: "var(--sw-ink)" }}
-          >
-            All occasions &amp; seasons
-          </Link>
         </div>
       </section>
 
       {categories.length > 0 && (
         <section className="mb-5">
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <h2 className="sw-section-title" style={{ letterSpacing: "0.04em", textTransform: "uppercase", fontSize: "0.95rem" }}>
-              Shop your closet by category
-            </h2>
+          <div className="d-flex justify-content-between align-items-baseline mb-3">
+            <h2 className="sw-section-title">Explore by category</h2>
             <Link
               to="/wardrobe"
-              style={{ fontSize: "0.84rem", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: "4px", color: "var(--sw-ink)" }}
+              style={{ fontSize: "0.9rem", textDecoration: "underline", textUnderlineOffset: "5px" }}
             >
               View all
             </Link>
@@ -207,10 +250,10 @@ export default function Dashboard() {
       )}
 
       <section>
-        <div className="d-flex justify-content-between align-items-center mb-3">
+        <div className="d-flex justify-content-between align-items-baseline mb-3">
           <h2 className="sw-section-title">Recently added</h2>
           {recentItems.length > 0 && (
-            <Link to="/wardrobe" style={{ fontSize: "0.86rem", fontWeight: 600 }}>
+            <Link to="/wardrobe" style={{ fontSize: "0.9rem", textDecoration: "underline", textUnderlineOffset: "5px" }}>
               Manage wardrobe
             </Link>
           )}
@@ -220,7 +263,7 @@ export default function Dashboard() {
           <div className="sw-clothing-grid">
             {[0, 1, 2, 3].map((n) => (
               <div key={n} className="sw-panel" style={{ overflow: "hidden" }}>
-                <div className="sw-skeleton" style={{ aspectRatio: "4 / 5", borderRadius: 0 }} />
+                <div className="sw-skeleton" style={{ aspectRatio: "4 / 5" }} />
                 <div className="p-3">
                   <div className="sw-skeleton mb-2" style={{ height: 16, width: "70%" }} />
                   <div className="sw-skeleton" style={{ height: 12, width: "45%" }} />
@@ -230,12 +273,12 @@ export default function Dashboard() {
           </div>
         ) : recentItems.length === 0 ? (
           <div className="sw-empty">
-            <h3 className="sw-empty-title">Your closet is ready</h3>
+            <h3 className="sw-empty-title">Your atelier is ready</h3>
             <p className="sw-empty-text">
-              Start by uploading a top, a bottom, and a pair of shoes to unlock personalized outfit combinations.
+              Upload at least one top, one bottom (or a dress), and a pair of shoes to start generating color-matched outfits.
             </p>
             <Link to="/add" className="sw-btn sw-btn-primary">
-              Add your first piece
+              Add your first garment
             </Link>
           </div>
         ) : (

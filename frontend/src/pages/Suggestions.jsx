@@ -5,7 +5,7 @@ import { getOutfits, saveOutfit } from "../services/clothesService";
 import { errorMessage } from "../services/api";
 import { getColorMeta } from "../utils/colors";
 
-const NEUTRALS = new Set(["black", "white", "gray", "beige", "navy", "brown"]);
+const NEUTRALS = new Set(["black", "white", "gray", "grey", "beige", "navy", "denim", "brown"]);
 
 const OCCASION_LABELS = {
   university: "University",
@@ -34,9 +34,6 @@ function describeOutfit(outfit) {
   } else if (neutralCount > 0) {
     notes.push("Balanced with neutral tones");
   }
-  if (outfit.score >= 85) {
-    notes.push("Strong color harmony");
-  }
   return notes;
 }
 
@@ -44,8 +41,9 @@ export default function Suggestions() {
   const [params] = useSearchParams();
   const occasion = params.get("occasion");
   const season = params.get("season");
+  const temperature = params.get("temperature");
   const [refreshState, setRefreshState] = useState({ seed: 0, exclude: "" });
-  const requestKey = `${occasion || ""}|${season || ""}|${refreshState.seed}|${refreshState.exclude}`;
+  const requestKey = `${occasion || ""}|${season || ""}|${temperature || ""}|${refreshState.seed}|${refreshState.exclude}`;
   const [state, setState] = useState({ key: "", outfits: null, error: "" });
 
   const [namingIndex, setNamingIndex] = useState(null);
@@ -57,7 +55,10 @@ export default function Suggestions() {
   useEffect(() => {
     if (!occasion) return;
     let cancelled = false;
-    getOutfits(occasion, season, refreshState.exclude ? { exclude: refreshState.exclude } : {})
+    const extra = {};
+    if (refreshState.exclude) extra.exclude = refreshState.exclude;
+    if (temperature) extra.temperature = temperature;
+    getOutfits(occasion, season, extra)
       .then((res) => {
         if (!cancelled) setState({ key: requestKey, outfits: res.data, error: "" });
       })
@@ -67,7 +68,7 @@ export default function Suggestions() {
     return () => {
       cancelled = true;
     };
-  }, [occasion, season, refreshState.exclude, requestKey]);
+  }, [occasion, season, temperature, refreshState.exclude, requestKey]);
 
   const isCurrent = state.key === requestKey;
   const loading = Boolean(occasion) && !isCurrent;
@@ -112,15 +113,16 @@ export default function Suggestions() {
     <div className="sw-container sw-page">
       <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
         <div>
-          <Link to="/occasion" className="d-inline-flex align-items-center gap-1 mb-2" style={{ fontSize: "0.86rem", fontWeight: 500 }}>
+          <Link to="/occasion" className="d-inline-flex align-items-center gap-1 mb-2" style={{ fontSize: "0.875rem" }}>
             &larr; Change occasion
           </Link>
           <div className="d-flex flex-wrap align-items-center gap-2">
             <h1 className="sw-page-title">{occasionLabel} looks</h1>
             {season && <span className="sw-chip sw-chip-accent">{season}</span>}
+            {temperature && <span className="sw-chip sw-tabular">{temperature}°C</span>}
           </div>
           <p className="sw-page-subtitle">
-            Ranked by color harmony, seasonal layering, and style cohesion from your wardrobe.
+            Scored across color harmony, formality alignment, season fit, style, patterns, and freshness.
           </p>
         </div>
 
@@ -131,7 +133,7 @@ export default function Suggestions() {
           {occasion && (
             <button
               type="button"
-              className="sw-btn sw-btn-secondary"
+              className="sw-btn sw-btn-primary"
               disabled={loading}
               onClick={() => {
                 setNamingIndex(null);
@@ -169,7 +171,7 @@ export default function Suggestions() {
         <div className="sw-empty">
           <h2 className="sw-empty-title">No outfits found for {occasionLabel}</h2>
           {missingWarnings.length > 0 ? (
-            <div className="d-flex flex-column align-items-center gap-1 mb-3">
+            <div className="d-flex flex-column align-items-center gap-1 mb-4">
               {missingWarnings.map((w) => (
                 <p key={w} className="sw-empty-text mb-0">{w}</p>
               ))}
@@ -200,7 +202,7 @@ export default function Suggestions() {
             <section className="sw-outfit-card" key={`${refreshState.seed}-${index}`}>
               <div className="sw-outfit-header">
                 <div className="d-flex flex-wrap align-items-center gap-3">
-                  <h2 className="sw-display mb-0" style={{ fontSize: "1.65rem" }}>
+                  <h2 className="sw-display mb-0" style={{ fontSize: "1.55rem" }}>
                     Look {index + 1}
                   </h2>
                   <div className="d-flex align-items-center gap-1" aria-label="Outfit color palette">
@@ -211,7 +213,7 @@ export default function Suggestions() {
                           key={c}
                           title={meta.label}
                           className={`sw-swatch ${meta.light ? "sw-swatch-light" : ""}`}
-                          style={{ width: 14, height: 14, backgroundColor: meta.hex }}
+                          style={{ width: 15, height: 15, backgroundColor: meta.hex }}
                         />
                       );
                     })}
@@ -221,9 +223,7 @@ export default function Suggestions() {
                       <span key={note} className="sw-chip">{note}</span>
                     ))}
                     {warnings.map((w) => (
-                      <span key={w} className="sw-chip" style={{ background: "#f7efe1", color: "#6f4e18" }}>
-                        {w}
-                      </span>
+                      <span key={w} className="sw-chip sw-chip-warn">{w}</span>
                     ))}
                   </div>
                 </div>
@@ -235,7 +235,7 @@ export default function Suggestions() {
                       style={{ width: `${Math.min(100, Math.max(0, outfit.score))}%` }}
                     />
                   </div>
-                  <span className="sw-chip sw-chip-accent sw-tabular" style={{ fontWeight: 600 }}>
+                  <span className="sw-chip sw-chip-accent sw-tabular">
                     {outfit.score}% match
                   </span>
                   {isSaved ? (
@@ -258,7 +258,7 @@ export default function Suggestions() {
                 <form
                   onSubmit={(e) => handleSaveOutfit(e, outfit, index, outfitKey)}
                   className="d-flex flex-wrap align-items-center gap-2 px-3 px-md-4 py-3"
-                  style={{ background: "var(--sw-bg)", borderBottom: "1px solid var(--sw-border)" }}
+                  style={{ background: "var(--sw-bg)" }}
                 >
                   <input
                     className="sw-input"
@@ -273,7 +273,7 @@ export default function Suggestions() {
                   />
                   <button
                     type="submit"
-                    className="sw-btn sw-btn-accent sw-btn-sm"
+                    className="sw-btn sw-btn-primary sw-btn-sm"
                     disabled={savingIndex === index}
                   >
                     {savingIndex === index ? "Saving..." : "Confirm save"}

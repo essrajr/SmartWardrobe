@@ -30,14 +30,26 @@ export default function Login() {
   };
 
   return (
-    <div className="sw-container">
-      <div className="sw-auth-wrap">
-        <div className="mb-4">
-          <h1 className="sw-page-title">Welcome back</h1>
-          <p className="sw-page-subtitle">Log in to access your digital wardrobe and outfit ideas.</p>
+    <div className="sw-auth-split">
+      <div className="sw-auth-visual">
+        <img src="/editorial/hero-atelier.jpg" alt="Curated Parisian wardrobe atelier" />
+        <div className="sw-auth-visual-caption">
+          <h2 className="sw-display mb-2" style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}>
+            Your closet, always composed.
+          </h2>
+          <p className="mb-0" style={{ color: "var(--sw-ink-secondary)", maxWidth: "38ch" }}>
+            Sign back in to browse your garments, color palette, and saved looks.
+          </p>
         </div>
+      </div>
 
-        <div className="sw-panel sw-panel-pad">
+      <div className="sw-auth-form-pane">
+        <div className="sw-auth-inner">
+          <div className="mb-4">
+            <h1 className="sw-page-title">Welcome back</h1>
+            <p className="sw-page-subtitle">Log in to access your digital wardrobe.</p>
+          </div>
+
           {error && <div className="sw-alert sw-alert-danger">{error}</div>}
           <form onSubmit={handleSubmit}>
             <div className="mb-3">
@@ -61,7 +73,7 @@ export default function Login() {
                 <button
                   type="button"
                   className="sw-btn sw-btn-ghost sw-btn-sm"
-                  style={{ padding: "0.15rem 0.4rem", fontSize: "0.78rem" }}
+                  style={{ padding: "0.2rem 0.45rem" }}
                   onClick={() => setShowPassword((v) => !v)}
                 >
                   {showPassword ? "Hide" : "Show"}
@@ -83,12 +95,14 @@ export default function Login() {
               {loading ? "Signing in..." : "Log in"}
             </button>
           </form>
-        </div>
 
-        <p className="mt-3 text-center" style={{ color: "var(--sw-ink-secondary)", fontSize: "0.9rem" }}>
-          New to Smart Wardrobe?{" "}
-          <Link to="/register" style={{ fontWeight: 600 }}>Create an account</Link>
-        </p>
+          <p className="mt-4" style={{ color: "var(--sw-ink-secondary)", fontSize: "0.94rem" }}>
+            New to Smart Wardrobe?{" "}
+            <Link to="/register" style={{ fontWeight: 500, textDecoration: "underline", textUnderlineOffset: "4px" }}>
+              Create an account
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

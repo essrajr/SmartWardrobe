@@ -122,13 +122,13 @@ export default function Profile() {
               style={{
                 width: 60,
                 height: 60,
-                borderRadius: 14,
+                borderRadius: 2,
                 background: "var(--sw-accent)",
-                color: "#ffffff",
+                color: "var(--sw-accent-ink)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontFamily: "var(--sw-font-display)",
+                fontFamily: "var(--sw-font-serif)",
                 fontSize: "1.75rem",
                 letterSpacing: "0.02em",
               }}

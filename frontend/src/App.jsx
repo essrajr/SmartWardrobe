@@ -1,4 +1,4 @@
-import { Link, Routes, Route } from "react-router-dom";
+import { Link, Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
@@ -30,6 +30,12 @@ function NotFound() {
 }
 
 export default function App() {
+  const location = useLocation();
+  const hideCompactFooter =
+    location.pathname === "/" ||
+    location.pathname === "/login" ||
+    location.pathname === "/register";
+
   return (
     <div className="sw-app">
       <Navbar />
@@ -49,12 +55,14 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      <footer className="sw-footer">
-        <div className="sw-container d-flex flex-wrap justify-content-between gap-2">
-          <span>Smart Wardrobe</span>
-          <span>Digital closet &amp; outfit planner</span>
-        </div>
-      </footer>
+      {!hideCompactFooter && (
+        <footer className="sw-footer-compact">
+          <div className="sw-container d-flex flex-wrap justify-content-between gap-2">
+            <span>Smart Wardrobe</span>
+            <span>Digital closet &amp; color-harmony outfit planner</span>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }

@@ -36,14 +36,26 @@ export default function Register() {
   };
 
   return (
-    <div className="sw-container">
-      <div className="sw-auth-wrap" style={{ maxWidth: 490 }}>
-        <div className="mb-4">
-          <h1 className="sw-page-title">Create your account</h1>
-          <p className="sw-page-subtitle">Set up your private wardrobe in under a minute.</p>
+    <div className="sw-auth-split">
+      <div className="sw-auth-visual">
+        <img src="/editorial/hero-main.jpg" alt="Editorial look in structured dark wool overcoat" />
+        <div className="sw-auth-visual-caption">
+          <h2 className="sw-display mb-2" style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}>
+            Start your digital lookbook.
+          </h2>
+          <p className="mb-0" style={{ color: "var(--sw-ink-secondary)", maxWidth: "38ch" }}>
+            Keep every garment private to your account and discover effortless color pairings.
+          </p>
         </div>
+      </div>
 
-        <div className="sw-panel sw-panel-pad">
+      <div className="sw-auth-form-pane">
+        <div className="sw-auth-inner">
+          <div className="mb-4">
+            <h1 className="sw-page-title">Create account</h1>
+            <p className="sw-page-subtitle">Set up your private wardrobe in under a minute.</p>
+          </div>
+
           {error && <div className="sw-alert sw-alert-danger">{error}</div>}
           <form onSubmit={handleSubmit}>
             <div className="row g-3 mb-3">
@@ -109,7 +121,7 @@ export default function Register() {
                 <button
                   type="button"
                   className="sw-btn sw-btn-ghost sw-btn-sm"
-                  style={{ padding: "0.15rem 0.4rem", fontSize: "0.78rem" }}
+                  style={{ padding: "0.2rem 0.45rem" }}
                   onClick={() => setShowPassword((v) => !v)}
                 >
                   {showPassword ? "Hide" : "Show"}
@@ -132,12 +144,14 @@ export default function Register() {
               {loading ? "Creating account..." : "Create account"}
             </button>
           </form>
-        </div>
 
-        <p className="mt-3 text-center" style={{ color: "var(--sw-ink-secondary)", fontSize: "0.9rem" }}>
-          Already have an account?{" "}
-          <Link to="/login" style={{ fontWeight: 600 }}>Log in</Link>
-        </p>
+          <p className="mt-4" style={{ color: "var(--sw-ink-secondary)", fontSize: "0.94rem" }}>
+            Already have an account?{" "}
+            <Link to="/login" style={{ fontWeight: 500, textDecoration: "underline", textUnderlineOffset: "4px" }}>
+              Log in
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
