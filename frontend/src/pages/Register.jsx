@@ -6,8 +6,13 @@ import { useAuth } from "../context/AuthContext";
 
 export default function Register() {
   const [form, setForm] = useState({
-    firstName: "", lastName: "", age: "", email: "", password: "",
+    firstName: "",
+    lastName: "",
+    age: "",
+    email: "",
+    password: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { saveSession } = useAuth();
@@ -31,44 +36,109 @@ export default function Register() {
   };
 
   return (
-    <div className="container py-5" style={{ maxWidth: 480 }}>
-      <h2 className="mb-4">Create your account</h2>
-      {error && <div className="alert alert-danger">{error}</div>}
-      <form onSubmit={handleSubmit}>
-        <div className="row">
-          <div className="col-6 mb-3">
-            <label className="form-label">First name</label>
-            <input name="firstName" className="form-control"
-                   value={form.firstName} onChange={handleChange} required />
-          </div>
-          <div className="col-6 mb-3">
-            <label className="form-label">Last name</label>
-            <input name="lastName" className="form-control"
-                   value={form.lastName} onChange={handleChange} required />
-          </div>
+    <div className="sw-container">
+      <div className="sw-auth-wrap" style={{ maxWidth: 490 }}>
+        <div className="mb-4">
+          <h1 className="sw-page-title">Create your account</h1>
+          <p className="sw-page-subtitle">Set up your private wardrobe in under a minute.</p>
         </div>
-        <div className="mb-3">
-          <label className="form-label">Age</label>
-          <input type="number" name="age" min="5" max="120" className="form-control"
-                 value={form.age} onChange={handleChange} required />
+
+        <div className="sw-panel sw-panel-pad">
+          {error && <div className="sw-alert sw-alert-danger">{error}</div>}
+          <form onSubmit={handleSubmit}>
+            <div className="row g-3 mb-3">
+              <div className="col-sm-6">
+                <label className="sw-label" htmlFor="reg-first">First name</label>
+                <input
+                  id="reg-first"
+                  name="firstName"
+                  className="sw-input"
+                  autoComplete="given-name"
+                  value={form.firstName}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+              <div className="col-sm-6">
+                <label className="sw-label" htmlFor="reg-last">Last name</label>
+                <input
+                  id="reg-last"
+                  name="lastName"
+                  className="sw-input"
+                  autoComplete="family-name"
+                  value={form.lastName}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="mb-3">
+              <label className="sw-label" htmlFor="reg-age">Age</label>
+              <input
+                id="reg-age"
+                type="number"
+                name="age"
+                min="5"
+                max="120"
+                className="sw-input"
+                value={form.age}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="mb-3">
+              <label className="sw-label" htmlFor="reg-email">Email</label>
+              <input
+                id="reg-email"
+                type="email"
+                name="email"
+                className="sw-input"
+                placeholder="you@example.com"
+                autoComplete="email"
+                value={form.email}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="mb-4">
+              <div className="d-flex justify-content-between align-items-center mb-1">
+                <label className="sw-label mb-0" htmlFor="reg-password">Password (min. 6 characters)</label>
+                <button
+                  type="button"
+                  className="sw-btn sw-btn-ghost sw-btn-sm"
+                  style={{ padding: "0.15rem 0.4rem", fontSize: "0.78rem" }}
+                  onClick={() => setShowPassword((v) => !v)}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+              <input
+                id="reg-password"
+                type={showPassword ? "text" : "password"}
+                name="password"
+                minLength="6"
+                className="sw-input"
+                autoComplete="new-password"
+                value={form.password}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <button type="submit" className="sw-btn sw-btn-primary sw-btn-lg w-100" disabled={loading}>
+              {loading ? "Creating account..." : "Create account"}
+            </button>
+          </form>
         </div>
-        <div className="mb-3">
-          <label className="form-label">Email</label>
-          <input type="email" name="email" className="form-control"
-                 value={form.email} onChange={handleChange} required />
-        </div>
-        <div className="mb-3">
-          <label className="form-label">Password (min. 6 characters)</label>
-          <input type="password" name="password" minLength="6" className="form-control"
-                 value={form.password} onChange={handleChange} required />
-        </div>
-        <button className="btn btn-dark w-100" disabled={loading}>
-          {loading ? "Creating..." : "Register"}
-        </button>
-      </form>
-      <p className="mt-3 text-center">
-        Already registered? <Link to="/login">Login</Link>
-      </p>
+
+        <p className="mt-3 text-center" style={{ color: "var(--sw-ink-secondary)", fontSize: "0.9rem" }}>
+          Already have an account?{" "}
+          <Link to="/login" style={{ fontWeight: 600 }}>Log in</Link>
+        </p>
+      </div>
     </div>
   );
 }

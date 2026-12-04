@@ -2,13 +2,21 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const OCCASIONS = [
-  { value: "university", label: "University" },
-  { value: "work", label: "Work" },
-  { value: "party", label: "Party" },
-  { value: "wedding", label: "Wedding" },
-  { value: "casual", label: "Casual outing" },
-  { value: "sport", label: "Sport" },
-  { value: "formal", label: "Formal event" },
+  { value: "university", label: "University", hint: "Relaxed everyday · Casual" },
+  { value: "work", label: "Work", hint: "Polished office · Formal, Elegant" },
+  { value: "party", label: "Party", hint: "Evening & social · Elegant, Casual" },
+  { value: "wedding", label: "Wedding", hint: "Celebration · Formal, Elegant" },
+  { value: "casual", label: "Casual outing", hint: "Coffee, errands · Casual" },
+  { value: "sport", label: "Sport", hint: "Activewear · Sport" },
+  { value: "formal", label: "Formal event", hint: "Gala, dinner · Formal, Elegant" },
+];
+
+const SEASON_OPTIONS = [
+  { value: "", label: "Any season" },
+  { value: "Spring", label: "Spring" },
+  { value: "Summer", label: "Summer" },
+  { value: "Autumn", label: "Autumn" },
+  { value: "Winter", label: "Winter" },
 ];
 
 export default function Occasion() {
@@ -23,30 +31,68 @@ export default function Occasion() {
   };
 
   return (
-    <div className="container py-4" style={{ maxWidth: 640 }}>
-      <h2 className="mb-4">Choose an occasion</h2>
-      <div className="row g-2 mb-4">
-        {OCCASIONS.map((o) => (
-          <div className="col-6 col-md-4" key={o.value}>
-            <button
-              className={`btn w-100 ${occasion === o.value ? "btn-dark" : "btn-outline-dark"}`}
-              onClick={() => setOccasion(o.value)}
-            >
-              {o.label}
-            </button>
+    <div className="sw-container sw-page">
+      <div style={{ maxWidth: 820 }}>
+        <div className="mb-4">
+          <h1 className="sw-page-title">Plan an outfit</h1>
+          <p className="sw-page-subtitle">
+            Choose where you are headed and optionally filter by season. We will score
+            combinations from your closet by color harmony and style.
+          </p>
+        </div>
+
+        <section className="mb-4">
+          <span className="sw-label mb-2">Occasion</span>
+          <div className="sw-occasion-grid">
+            {OCCASIONS.map((o) => {
+              const isSelected = occasion === o.value;
+              return (
+                <button
+                  type="button"
+                  key={o.value}
+                  className={`sw-occasion-card ${isSelected ? "selected" : ""}`}
+                  aria-pressed={isSelected}
+                  onClick={() => setOccasion(o.value)}
+                >
+                  <span style={{ fontWeight: 600, fontSize: "0.96rem" }}>{o.label}</span>
+                  <span style={{ fontSize: "0.78rem", color: "var(--sw-ink-secondary)" }}>
+                    {o.hint}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        ))}
+        </section>
+
+        <section className="mb-5">
+          <span className="sw-label mb-2">Season (optional)</span>
+          <div className="sw-season-pills">
+            {SEASON_OPTIONS.map((opt) => {
+              const isSelected = season === opt.value;
+              return (
+                <button
+                  type="button"
+                  key={opt.label}
+                  className={`sw-season-pill ${isSelected ? "selected" : ""}`}
+                  aria-pressed={isSelected}
+                  onClick={() => setSeason(opt.value)}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <button
+          type="button"
+          className="sw-btn sw-btn-primary sw-btn-lg"
+          disabled={!occasion}
+          onClick={handleGo}
+        >
+          Generate outfit ideas
+        </button>
       </div>
-      <div className="mb-4">
-        <label className="form-label">Season (optional)</label>
-        <select className="form-select" value={season} onChange={(e) => setSeason(e.target.value)}>
-          <option value="">Any season</option>
-          {["Spring", "Summer", "Autumn", "Winter"].map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-      </div>
-      <button className="btn btn-dark btn-lg w-100" disabled={!occasion} onClick={handleGo}>
-        Generate outfits
-      </button>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Link, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
@@ -14,22 +14,45 @@ import Profile from "./pages/Profile";
 
 const protect = (page) => <ProtectedRoute>{page}</ProtectedRoute>;
 
+function NotFound() {
+  return (
+    <div className="sw-container sw-page">
+      <div className="sw-empty">
+        <h1 className="sw-empty-title">Page not found</h1>
+        <p className="sw-empty-text">
+          The page you are looking for does not exist or has been moved.
+        </p>
+        <Link to="/" className="sw-btn sw-btn-primary">Back to home</Link>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   return (
-    <>
+    <div className="sw-app">
       <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={protect(<Dashboard />)} />
-        <Route path="/wardrobe" element={protect(<Wardrobe />)} />
-        <Route path="/add" element={protect(<AddItem />)} />
-        <Route path="/edit/:id" element={protect(<EditItem />)} />
-        <Route path="/occasion" element={protect(<Occasion />)} />
-        <Route path="/suggestions" element={protect(<Suggestions />)} />
-        <Route path="/profile" element={protect(<Profile />)} />
-      </Routes>
-    </>
+      <main className="sw-main">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/dashboard" element={protect(<Dashboard />)} />
+          <Route path="/wardrobe" element={protect(<Wardrobe />)} />
+          <Route path="/add" element={protect(<AddItem />)} />
+          <Route path="/edit/:id" element={protect(<EditItem />)} />
+          <Route path="/occasion" element={protect(<Occasion />)} />
+          <Route path="/suggestions" element={protect(<Suggestions />)} />
+          <Route path="/profile" element={protect(<Profile />)} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+      <footer className="sw-footer">
+        <div className="sw-container d-flex flex-wrap justify-content-between gap-2">
+          <span>Smart Wardrobe</span>
+          <span>Digital closet &amp; outfit planner</span>
+        </div>
+      </footer>
+    </div>
   );
 }
