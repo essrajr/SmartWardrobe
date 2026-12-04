@@ -24,11 +24,12 @@ public class ClothingController {
 
     @GetMapping
     public List<ClothingResponse> list(Authentication auth,
+                                       @RequestParam(required = false) String q,
                                        @RequestParam(required = false) String category,
                                        @RequestParam(required = false) String color,
                                        @RequestParam(required = false) String season,
                                        @RequestParam(required = false) String style) {
-        return clothingService.list(auth.getName(), category, color, season, style);
+        return clothingService.list(auth.getName(), q, category, color, season, style);
     }
 
     @GetMapping("/{id}")

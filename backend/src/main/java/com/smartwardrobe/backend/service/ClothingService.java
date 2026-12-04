@@ -56,11 +56,23 @@ public class ClothingService {
         return filter == null || filter.isBlank() || filter.equalsIgnoreCase(value);
     }
 
+    // Recherche texte sur le nom ou le type
+    private boolean matchesSearch(String q, ClothingItem item) {
+        if (q == null || q.isBlank()) {
+            return true;
+        }
+        String term = q.trim().toLowerCase();
+        boolean inName = item.getName() != null && item.getName().toLowerCase().contains(term);
+        boolean inType = item.getType() != null && item.getType().toLowerCase().contains(term);
+        return inName || inType;
+    }
+
     @Transactional(readOnly = true)
-    public List<ClothingResponse> list(String email, String category, String color,
+    public List<ClothingResponse> list(String email, String q, String category, String color,
                                        String season, String style) {
         User user = currentUser(email);
         return clothingRepo.findByUserId(user.getId()).stream()
+                .filter(i -> matchesSearch(q, i))
                 .filter(i -> matches(category, i.getCategory().getName()))
                 .filter(i -> matches(color, i.getColor()))
                 .filter(i -> matches(season, i.getSeason()))
