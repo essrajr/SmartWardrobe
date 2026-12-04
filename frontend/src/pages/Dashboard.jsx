@@ -76,53 +76,37 @@ export default function Dashboard() {
 
   return (
     <div className="sw-container sw-page">
-      <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-        <div>
-          <h1 className="sw-page-title">Welcome back, {user.firstName}</h1>
-          <p className="sw-page-subtitle">
-            Your private closet overview, color spectrum, and instant outfit studio.
-          </p>
-        </div>
-        <div className="d-flex flex-wrap gap-2">
-          <Link to="/add" className="sw-btn sw-btn-primary">+ Add item</Link>
-          <Link to="/wardrobe" className="sw-btn sw-btn-secondary">Browse wardrobe</Link>
-        </div>
-      </div>
-
-      <section className="sw-dash-hero mb-5">
-        <div className="sw-panel sw-panel-pad d-flex flex-column justify-content-between gap-4">
+      {/* Editorial Atelier Banner */}
+      <section className="sw-dash-banner">
+        <div className="sw-dash-banner-content">
           <div>
-            <div className="d-flex align-items-baseline gap-3">
-              <span className="sw-display sw-tabular" style={{ fontSize: "clamp(3rem, 5.2vw, 4.4rem)" }}>
-                {stats.total === null ? "—" : stats.total}
-              </span>
-              <span style={{ color: "var(--sw-ink-secondary)", fontSize: "1.05rem" }}>
-                {stats.total === 1 ? "garment cataloged" : "garments cataloged"}
-              </span>
-            </div>
+            <h1 className="sw-page-title">Hello, {user.firstName}</h1>
+            <p className="sw-page-subtitle">
+              Curate your private closet, inspect your color balance, and dress for any occasion.
+            </p>
 
-            <div className="d-flex flex-wrap gap-4 mt-4">
+            <div className="d-flex flex-wrap gap-4 mt-4 pt-3" style={{ borderTop: "1px solid var(--sw-line-strong)" }}>
+              <div>
+                <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>Pieces</div>
+                <div className="sw-serif sw-tabular" style={{ fontSize: "2.1rem", lineHeight: 1.05 }}>
+                  {stats.total === null ? "—" : stats.total}
+                </div>
+              </div>
               <div>
                 <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>Colors</div>
-                <div className="sw-tabular" style={{ fontWeight: 500, fontSize: "1.2rem" }}>
+                <div className="sw-serif sw-tabular" style={{ fontSize: "2.1rem", lineHeight: 1.05 }}>
                   {stats.total === null ? "—" : stats.colors}
                 </div>
               </div>
               <div>
                 <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>Styles</div>
-                <div className="sw-tabular" style={{ fontWeight: 500, fontSize: "1.2rem" }}>
+                <div className="sw-serif sw-tabular" style={{ fontSize: "2.1rem", lineHeight: 1.05 }}>
                   {stats.total === null ? "—" : stats.styles}
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>Categories</div>
-                <div className="sw-tabular" style={{ fontWeight: 500, fontSize: "1.2rem" }}>
-                  {stats.total === null ? "—" : Object.keys(stats.byCategory).length}
-                </div>
-              </div>
-              <div>
-                <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>Saved outfits</div>
-                <Link to="/saved-outfits" className="sw-tabular" style={{ fontWeight: 500, fontSize: "1.2rem" }}>
+                <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>Saved looks</div>
+                <Link to="/saved-outfits" className="sw-serif sw-tabular" style={{ fontSize: "2.1rem", lineHeight: 1.05, display: "inline-block" }}>
                   {savedCount === null ? "—" : savedCount}
                 </Link>
               </div>
@@ -130,33 +114,28 @@ export default function Dashboard() {
           </div>
 
           <div>
-            <div className="d-flex justify-content-between align-items-center mb-2">
-              <span style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>
-                Closet color spectrum
-              </span>
-              {stats.colorCounts.length > 0 && (
-                <span style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-secondary)" }}>
-                  Top tone: {stats.colorCounts[0].meta.label}
-                </span>
-              )}
-            </div>
-            {stats.colorCounts.length > 0 ? (
-              <>
+            {stats.colorCounts.length > 0 && (
+              <div className="mb-4">
+                <div className="d-flex justify-content-between align-items-center mb-2">
+                  <span style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>
+                    Closet color spectrum
+                  </span>
+                  <span style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-secondary)", fontWeight: 500 }}>
+                    Dominant: {stats.colorCounts[0].meta.label}
+                  </span>
+                </div>
                 <div className="sw-spectrum-bar mb-2" aria-label="Color distribution of your wardrobe">
                   {stats.colorCounts.map(({ color, count, meta }) => (
                     <div
                       key={color}
                       title={`${meta.label}: ${count}`}
-                      style={{
-                        flex: count,
-                        backgroundColor: meta.hex,
-                      }}
+                      style={{ flex: count, backgroundColor: meta.hex }}
                     />
                   ))}
                 </div>
                 <div className="d-flex flex-wrap gap-2">
-                  {stats.colorCounts.slice(0, 6).map(({ color, count, meta }) => (
-                    <span key={color} className="sw-chip sw-tabular">
+                  {stats.colorCounts.slice(0, 5).map(({ color, count, meta }) => (
+                    <span key={color} className="sw-chip sw-tabular" style={{ background: "#ffffff" }}>
                       <span
                         className={`sw-swatch ${meta.light ? "sw-swatch-light" : ""}`}
                         style={{ backgroundColor: meta.hex }}
@@ -165,55 +144,51 @@ export default function Dashboard() {
                     </span>
                   ))}
                 </div>
-              </>
-            ) : (
-              <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>
-                Add items to see your wardrobe&apos;s color balance appear here.
               </div>
             )}
+
+            <div className="d-flex flex-wrap gap-2">
+              <Link to="/add" className="sw-btn sw-btn-primary">+ Add garment</Link>
+              <Link to="/wardrobe" className="sw-btn sw-btn-secondary">Open wardrobe</Link>
+            </div>
           </div>
         </div>
 
-        <div className="sw-dash-planner">
-          <img
-            src="/editorial/hero-atelier.jpg"
-            alt="Luxury wardrobe atelier"
-            className="sw-dash-planner-bg"
-          />
-          <div className="sw-dash-planner-scrim" aria-hidden="true" />
-          <div className="sw-dash-planner-body">
-            <h2 className="sw-display mb-2" style={{ fontSize: "clamp(1.75rem, 2.8vw, 2.35rem)" }}>
-              Where are you heading?
-            </h2>
-            <p style={{ color: "var(--sw-ink-secondary)", fontSize: "0.94rem", marginBottom: "1.1rem" }}>
-              Jump straight to scored looks or customize by season and temperature.
-            </p>
-            <div className="d-flex flex-wrap gap-2 mb-3">
-              {QUICK_OCCASIONS.map((o) => (
-                <Link
-                  key={o.value}
-                  to={`/suggestions?occasion=${o.value}`}
-                  className="sw-btn sw-btn-sm"
-                  style={{ background: "rgba(227, 226, 218, 0.14)", color: "#ffffff" }}
-                >
-                  {o.label}
-                </Link>
-              ))}
+        <div className="sw-dash-banner-media">
+          <img src="/editorial/hero-atelier.jpg" alt="Curated Parisian wardrobe atelier" />
+          <div className="sw-dash-banner-overlay">
+            <div>
+              <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>
+                Instant outfit studio
+              </div>
+              <div className="d-flex flex-wrap gap-1 mt-1">
+                {QUICK_OCCASIONS.map((o) => (
+                  <Link
+                    key={o.value}
+                    to={`/suggestions?occasion=${o.value}`}
+                    className="sw-chip"
+                    style={{ fontWeight: 500 }}
+                  >
+                    {o.label}
+                  </Link>
+                ))}
+              </div>
             </div>
-            <Link to="/occasion" className="sw-btn sw-btn-primary">
-              Open outfit planner
+            <Link to="/occasion" className="sw-btn sw-btn-primary sw-btn-sm">
+              Plan an outfit
             </Link>
           </div>
         </div>
       </section>
 
+      {/* 6-Column lamode.tn Luxury Category Showcase */}
       {categories.length > 0 && (
         <section className="mb-5">
           <div className="d-flex justify-content-between align-items-baseline mb-3">
-            <h2 className="sw-section-title">Explore by category</h2>
+            <h2 className="sw-section-title">Shop your closet by category</h2>
             <Link
               to="/wardrobe"
-              style={{ fontSize: "0.9rem", textDecoration: "underline", textUnderlineOffset: "5px" }}
+              style={{ fontSize: "var(--step-small)", fontWeight: 500, textDecoration: "underline", textUnderlineOffset: "4px" }}
             >
               View all
             </Link>
@@ -249,11 +224,15 @@ export default function Dashboard() {
         </section>
       )}
 
+      {/* Recently Added Lookbook */}
       <section>
         <div className="d-flex justify-content-between align-items-baseline mb-3">
-          <h2 className="sw-section-title">Recently added</h2>
+          <h2 className="sw-section-title">Latest additions</h2>
           {recentItems.length > 0 && (
-            <Link to="/wardrobe" style={{ fontSize: "0.9rem", textDecoration: "underline", textUnderlineOffset: "5px" }}>
+            <Link
+              to="/wardrobe"
+              style={{ fontSize: "var(--step-small)", fontWeight: 500, textDecoration: "underline", textUnderlineOffset: "4px" }}
+            >
               Manage wardrobe
             </Link>
           )}
@@ -262,11 +241,11 @@ export default function Dashboard() {
         {items === null ? (
           <div className="sw-clothing-grid">
             {[0, 1, 2, 3].map((n) => (
-              <div key={n} className="sw-panel" style={{ overflow: "hidden" }}>
-                <div className="sw-skeleton" style={{ aspectRatio: "4 / 5" }} />
-                <div className="p-3">
-                  <div className="sw-skeleton mb-2" style={{ height: 16, width: "70%" }} />
-                  <div className="sw-skeleton" style={{ height: 12, width: "45%" }} />
+              <div key={n}>
+                <div className="sw-skeleton" style={{ aspectRatio: "3 / 4" }} />
+                <div className="pt-2">
+                  <div className="sw-skeleton mb-2" style={{ height: 16, width: "68%" }} />
+                  <div className="sw-skeleton" style={{ height: 12, width: "42%" }} />
                 </div>
               </div>
             ))}
@@ -275,7 +254,7 @@ export default function Dashboard() {
           <div className="sw-empty">
             <h3 className="sw-empty-title">Your atelier is ready</h3>
             <p className="sw-empty-text">
-              Upload at least one top, one bottom (or a dress), and a pair of shoes to start generating color-matched outfits.
+              Upload at least one top, one bottom (or a dress/jumpsuit), and a pair of shoes to unlock color-matched outfits.
             </p>
             <Link to="/add" className="sw-btn sw-btn-primary">
               Add your first garment
@@ -288,8 +267,8 @@ export default function Dashboard() {
                 key={item.id}
                 item={item}
                 actions={
-                  <Link to={`/edit/${item.id}`} className="sw-btn sw-btn-secondary sw-btn-sm">
-                    Edit
+                  <Link to={`/edit/${item.id}`} className="sw-btn sw-btn-bone sw-btn-sm">
+                    Edit piece
                   </Link>
                 }
               />

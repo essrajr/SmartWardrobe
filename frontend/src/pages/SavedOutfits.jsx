@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import ClothingCard from "../components/ClothingCard";
 import ConfirmModal from "../components/ConfirmModal";
 import { deleteSavedOutfit, getSavedOutfits } from "../services/clothesService";
-import { errorMessage } from "../services/api";
+import { API_URL, errorMessage } from "../services/api";
 import { getColorMeta } from "../utils/colors";
 
 const OCCASION_LABELS = {
@@ -15,6 +15,23 @@ const OCCASION_LABELS = {
   sport: "Sport",
   formal: "Formal event",
 };
+
+function splitLeadPiece(items) {
+  if (!items || items.length === 0) return { lead: null, rest: [] };
+  const priority = ["dress", "outerwear", "top"];
+  let leadIndex = 0;
+  for (const cat of priority) {
+    const idx = items.findIndex((i) => (i.category || "").toLowerCase() === cat);
+    if (idx !== -1) {
+      leadIndex = idx;
+      break;
+    }
+  }
+  return {
+    lead: items[leadIndex],
+    rest: items.filter((_, idx) => idx !== leadIndex),
+  };
+}
 
 export default function SavedOutfits() {
   const [outfits, setOutfits] = useState(null);
@@ -61,7 +78,7 @@ export default function SavedOutfits() {
           <h1 className="sw-page-title">Saved outfits</h1>
           <p className="sw-page-subtitle">
             {outfits === null
-              ? "Loading your saved looks..."
+              ? "Loading your saved lookbook..."
               : `${outfits.length} saved ${outfits.length === 1 ? "look" : "looks"}`}
           </p>
         </div>
@@ -73,16 +90,16 @@ export default function SavedOutfits() {
       {error && <div className="sw-alert sw-alert-danger">{error}</div>}
 
       {outfits === null ? (
-        <div className="sw-outfit-card">
-          <div className="sw-outfit-header">
-            <div className="sw-skeleton" style={{ height: 22, width: 180 }} />
-            <div className="sw-skeleton" style={{ height: 22, width: 100 }} />
+        <div className="sw-lookbook-spread">
+          <div className="sw-lookbook-spread-head">
+            <div className="sw-skeleton" style={{ height: 26, width: 180 }} />
+            <div className="sw-skeleton" style={{ height: 26, width: 100 }} />
           </div>
-          <div className="p-4">
-            <div className="sw-clothing-grid">
-              {[0, 1, 2].map((n) => (
-                <div key={n} className="sw-skeleton" style={{ aspectRatio: "4 / 5" }} />
-              ))}
+          <div className="sw-collage-grid">
+            <div className="sw-skeleton" style={{ minHeight: 360 }} />
+            <div className="sw-collage-subgrid">
+              <div className="sw-skeleton" style={{ aspectRatio: "3 / 4" }} />
+              <div className="sw-skeleton" style={{ aspectRatio: "3 / 4" }} />
             </div>
           </div>
         </div>
@@ -90,7 +107,7 @@ export default function SavedOutfits() {
         <div className="sw-empty">
           <h2 className="sw-empty-title">No saved outfits yet</h2>
           <p className="sw-empty-text">
-            Generate outfit suggestions for an occasion and save your favorite combinations to revisit them anytime.
+            Generate outfit suggestions for an occasion and save your favorite combinations to build your personal lookbook.
           </p>
           <Link to="/occasion" className="sw-btn sw-btn-primary">
             Explore outfit ideas
@@ -100,11 +117,14 @@ export default function SavedOutfits() {
         outfits.map((outfit) => {
           const occasionLabel = OCCASION_LABELS[outfit.occasion] || outfit.occasion;
           const uniqueColors = [...new Set(outfit.items.map((i) => i.color))];
+          const { lead, rest } = splitLeadPiece(outfit.items);
+          const leadColor = lead ? getColorMeta(lead.color) : null;
+
           return (
-            <section className="sw-outfit-card" key={outfit.id}>
-              <div className="sw-outfit-header">
+            <section className="sw-lookbook-spread" key={outfit.id}>
+              <div className="sw-lookbook-spread-head">
                 <div className="d-flex flex-wrap align-items-center gap-3">
-                  <h2 className="sw-display mb-0" style={{ fontSize: "1.65rem" }}>
+                  <h2 className="sw-serif mb-0" style={{ fontSize: "2rem", lineHeight: 1 }}>
                     {outfit.name}
                   </h2>
                   <div className="d-flex align-items-center gap-1" aria-label="Outfit palette">
@@ -115,7 +135,7 @@ export default function SavedOutfits() {
                           key={c}
                           title={meta.label}
                           className={`sw-swatch ${meta.light ? "sw-swatch-light" : ""}`}
-                          style={{ width: 14, height: 14, backgroundColor: meta.hex }}
+                          style={{ width: 15, height: 15, backgroundColor: meta.hex }}
                         />
                       );
                     })}
@@ -131,7 +151,7 @@ export default function SavedOutfits() {
                       style={{ width: `${Math.min(100, Math.max(0, outfit.score))}%` }}
                     />
                   </div>
-                  <span className="sw-chip sw-chip-accent sw-tabular" style={{ fontWeight: 600 }}>
+                  <span className="sw-chip sw-chip-accent sw-tabular">
                     {outfit.score}% match
                   </span>
                   <button
@@ -144,19 +164,47 @@ export default function SavedOutfits() {
                 </div>
               </div>
 
-              <div className="p-3 p-md-4">
-                {outfit.items.length === 0 ? (
-                  <p className="mb-0" style={{ color: "var(--sw-ink-muted)", fontSize: "0.9rem" }}>
+              {outfit.items.length === 0 ? (
+                <div className="p-4">
+                  <p className="mb-0" style={{ color: "var(--sw-ink-muted)" }}>
                     The clothing items in this saved outfit were deleted from your wardrobe.
                   </p>
-                ) : (
-                  <div className="sw-clothing-grid">
-                    {outfit.items.map((item) => (
-                      <ClothingCard key={item.id} item={item} />
+                </div>
+              ) : (
+                <div className="sw-collage-grid">
+                  {lead && (
+                    <article className="sw-collage-hero-piece">
+                      <div className="sw-collage-hero-media">
+                        <img src={API_URL + lead.imageUrl} alt={lead.name} loading="lazy" />
+                        <span className="sw-category-pill">{lead.category}</span>
+                      </div>
+                      <div className="p-3">
+                        <h3 className="sw-clothing-name" style={{ fontSize: "1.1rem" }}>{lead.name}</h3>
+                        <p className="sw-clothing-type">{lead.type || lead.category}</p>
+                        <div className="sw-meta-row">
+                          <span className="sw-chip">
+                            <span
+                              className={`sw-swatch ${leadColor.light ? "sw-swatch-light" : ""}`}
+                              style={{ backgroundColor: leadColor.hex }}
+                            />
+                            {leadColor.label}
+                          </span>
+                          <span className="sw-chip">{lead.season}</span>
+                          <span className="sw-chip sw-chip-accent">{lead.style}</span>
+                        </div>
+                      </div>
+                    </article>
+                  )}
+
+                  <div className="sw-collage-subgrid">
+                    {rest.map((item) => (
+                      <div key={item.id} className="sw-panel-white p-2">
+                        <ClothingCard item={item} />
+                      </div>
                     ))}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </section>
           );
         })

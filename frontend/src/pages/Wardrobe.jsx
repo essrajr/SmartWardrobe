@@ -57,15 +57,24 @@ export default function Wardrobe() {
     };
   }, [filters]);
 
+  const setCategoryFilter = (value) => {
+    setFilters((prev) => ({ ...prev, category: value }));
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set("category", value);
+    else next.delete("category");
+    setSearchParams(next, { replace: true });
+  };
+
   const handleFilter = (e) => {
     const { name, value } = e.target;
     setFilters((prev) => ({ ...prev, [name]: value }));
-    if (name === "category" && searchParams.has("category")) {
-      const next = new URLSearchParams(searchParams);
-      if (value) next.set("category", value);
-      else next.delete("category");
-      setSearchParams(next, { replace: true });
-    }
+  };
+
+  const toggleColor = (colorKey) => {
+    setFilters((prev) => ({
+      ...prev,
+      color: prev.color === colorKey ? "" : colorKey,
+    }));
   };
 
   const hasActiveFilters = Boolean(
@@ -113,8 +122,8 @@ export default function Wardrobe() {
           <h1 className="sw-page-title">My wardrobe</h1>
           <p className="sw-page-subtitle">
             {items === null
-              ? "Loading your pieces..."
-              : `${visibleItems.length} ${visibleItems.length === 1 ? "piece" : "pieces"} shown`}
+              ? "Loading your closet..."
+              : `${visibleItems.length} ${visibleItems.length === 1 ? "piece" : "pieces"} in view`}
           </p>
         </div>
         <div className="d-flex flex-wrap gap-2">
@@ -123,83 +132,133 @@ export default function Wardrobe() {
               Clear filters
             </button>
           )}
-          <Link to="/add" className="sw-btn sw-btn-accent">+ Add item</Link>
+          <Link to="/add" className="sw-btn sw-btn-primary">+ Add garment</Link>
         </div>
       </div>
 
       {error && <div className="sw-alert sw-alert-danger">{error}</div>}
 
-      <div className="sw-toolbar" role="search" aria-label="Filter wardrobe">
-        <div className="sw-toolbar-search">
-          <input
-            type="search"
-            className="sw-input"
-            placeholder="Search by name or type..."
-            aria-label="Search clothing by name or type"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+      {/* One-click category tabs */}
+      {categories.length > 0 && (
+        <div className="sw-season-pills mb-3" role="tablist" aria-label="Filter by category">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filters.category === ""}
+            className={`sw-season-pill ${filters.category === "" ? "selected" : ""}`}
+            onClick={() => setCategoryFilter("")}
+          >
+            All
+          </button>
+          {categories.map((c) => (
+            <button
+              type="button"
+              role="tab"
+              key={c.id}
+              aria-selected={filters.category === c.name}
+              className={`sw-season-pill ${filters.category === c.name ? "selected" : ""}`}
+              onClick={() => setCategoryFilter(c.name)}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Boutique search + visual color dots toolbar */}
+      <div className="sw-toolbar" role="search" aria-label="Search and filter wardrobe">
+        <div className="sw-toolbar-row">
+          <div className="sw-toolbar-search">
+            <input
+              type="search"
+              className="sw-input"
+              placeholder="Search by garment name or type..."
+              aria-label="Search clothing by name or type"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+
+          <select
+            name="season"
+            aria-label="Filter by season"
+            className="sw-select"
+            value={filters.season}
+            onChange={handleFilter}
+          >
+            <option value="">All seasons</option>
+            {SEASONS.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+
+          <select
+            name="style"
+            aria-label="Filter by style"
+            className="sw-select"
+            value={filters.style}
+            onChange={handleFilter}
+          >
+            <option value="">All styles</option>
+            {STYLES.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+
+          <select
+            name="color"
+            aria-label="Filter by color"
+            className="sw-select"
+            value={filters.color}
+            onChange={handleFilter}
+          >
+            <option value="">All colors</option>
+            {COLOR_LIST.map((c) => (
+              <option key={c} value={c}>{COLOR_SWATCHES[c].label}</option>
+            ))}
+          </select>
         </div>
 
-        <select
-          name="category"
-          aria-label="Filter by category"
-          className="sw-select"
-          value={filters.category}
-          onChange={handleFilter}
-        >
-          <option value="">All categories</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.name}>{c.name}</option>
-          ))}
-        </select>
-
-        <select
-          name="color"
-          aria-label="Filter by color"
-          className="sw-select"
-          value={filters.color}
-          onChange={handleFilter}
-        >
-          <option value="">All colors</option>
-          {COLOR_LIST.map((c) => (
-            <option key={c} value={c}>{COLOR_SWATCHES[c].label}</option>
-          ))}
-        </select>
-
-        <select
-          name="season"
-          aria-label="Filter by season"
-          className="sw-select"
-          value={filters.season}
-          onChange={handleFilter}
-        >
-          <option value="">All seasons</option>
-          {SEASONS.map((s) => (
-            <option key={s} value={s}>{s}</option>
-          ))}
-        </select>
-
-        <select
-          name="style"
-          aria-label="Filter by style"
-          className="sw-select"
-          value={filters.style}
-          onChange={handleFilter}
-        >
-          <option value="">All styles</option>
-          {STYLES.map((s) => (
-            <option key={s} value={s}>{s}</option>
-          ))}
-        </select>
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2" style={{ borderTop: "1px solid var(--sw-line-strong)" }}>
+          <div className="sw-color-filter-bar">
+            <span style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)", marginRight: "0.35rem" }}>
+              Filter by tone:
+            </span>
+            {COLOR_LIST.map((key) => {
+              const swatch = COLOR_SWATCHES[key];
+              const isSelected = filters.color === key;
+              return (
+                <button
+                  type="button"
+                  key={key}
+                  title={swatch.label}
+                  aria-label={`Filter by ${swatch.label}`}
+                  aria-pressed={isSelected}
+                  className={`sw-color-dot-btn ${isSelected ? "selected" : ""}`}
+                  onClick={() => toggleColor(key)}
+                >
+                  <span
+                    className={`sw-color-dot-inner ${swatch.light ? "sw-swatch-light" : ""}`}
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+          {filters.color && (
+            <span style={{ fontSize: "var(--step-small)", fontWeight: 500, color: "var(--sw-champagne-ink)" }}>
+              Showing {COLOR_SWATCHES[filters.color]?.label || filters.color}
+            </span>
+          )}
+        </div>
       </div>
 
       {items === null ? (
         <div className="sw-clothing-grid">
           {[0, 1, 2, 3].map((n) => (
-            <div key={n} className="sw-panel" style={{ overflow: "hidden" }}>
-              <div className="sw-skeleton" style={{ aspectRatio: "4 / 5", borderRadius: 0 }} />
-              <div className="p-3">
+            <div key={n}>
+              <div className="sw-skeleton" style={{ aspectRatio: "3 / 4" }} />
+              <div className="pt-2">
                 <div className="sw-skeleton mb-2" style={{ height: 16, width: "68%" }} />
                 <div className="sw-skeleton" style={{ height: 12, width: "42%" }} />
               </div>
@@ -222,7 +281,7 @@ export default function Wardrobe() {
             </button>
           ) : (
             <Link to="/add" className="sw-btn sw-btn-primary">
-              Add a clothing item
+              Add a garment
             </Link>
           )}
         </div>
@@ -234,12 +293,12 @@ export default function Wardrobe() {
               item={item}
               actions={
                 <>
-                  <Link to={`/edit/${item.id}`} className="sw-btn sw-btn-secondary sw-btn-sm">
+                  <Link to={`/edit/${item.id}`} className="sw-btn sw-btn-bone sw-btn-sm">
                     Edit
                   </Link>
                   <button
                     type="button"
-                    className="sw-btn sw-btn-danger-soft sw-btn-sm"
+                    className="sw-btn sw-btn-danger sw-btn-sm"
                     onClick={() => setPendingDelete(item)}
                   >
                     Delete

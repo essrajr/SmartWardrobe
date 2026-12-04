@@ -19,8 +19,8 @@ export default function ClothingCard({ item, actions }) {
           />
         ) : (
           <div className="sw-clothing-fallback">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="1" />
               <circle cx="9" cy="9" r="2" />
               <path d="m21 15-5-5L5 21" />
             </svg>
@@ -28,6 +28,7 @@ export default function ClothingCard({ item, actions }) {
           </div>
         )}
         <span className="sw-category-pill">{item.category}</span>
+        {actions && <div className="sw-card-hover-actions">{actions}</div>}
       </div>
 
       <div className="sw-clothing-body">
@@ -47,8 +48,6 @@ export default function ClothingCard({ item, actions }) {
           <span className="sw-chip sw-chip-accent">{item.style}</span>
         </div>
       </div>
-
-      {actions && <div className="sw-clothing-actions">{actions}</div>}
     </article>
   );
 }

@@ -40,10 +40,10 @@ export default function Register() {
       <div className="sw-auth-visual">
         <img src="/editorial/hero-main.jpg" alt="Editorial look in structured dark wool overcoat" />
         <div className="sw-auth-visual-caption">
-          <h2 className="sw-display mb-2" style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}>
+          <h2 className="sw-serif mb-2" style={{ fontSize: "clamp(2rem, 3.2vw, 2.9rem)", color: "#ffffff", lineHeight: 1.02 }}>
             Start your digital lookbook.
           </h2>
-          <p className="mb-0" style={{ color: "var(--sw-ink-secondary)", maxWidth: "38ch" }}>
+          <p className="mb-0" style={{ color: "#e3e1da", maxWidth: "38ch" }}>
             Keep every garment private to your account and discover effortless color pairings.
           </p>
         </div>

@@ -39,7 +39,7 @@ export default function App() {
   return (
     <div className="sw-app">
       <Navbar />
-      <main className="sw-main">
+      <main className="sw-main sw-page-enter" key={location.pathname}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />

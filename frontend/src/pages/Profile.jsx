@@ -122,9 +122,9 @@ export default function Profile() {
               style={{
                 width: 60,
                 height: 60,
-                borderRadius: 2,
-                background: "var(--sw-accent)",
-                color: "var(--sw-accent-ink)",
+                borderRadius: 0,
+                background: "var(--sw-ink)",
+                color: "#ffffff",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",

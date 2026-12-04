@@ -77,6 +77,12 @@ const LIVE_LOOKS = [
   },
 ];
 
+const TRIPTYCH = [
+  { key: "work", title: "Tailored Workwear", tag: "Formal & smart casual", img: "/occasions/work.jpg" },
+  { key: "party", title: "After-Hours Edit", tag: "Evening & elevated", img: "/occasions/party.jpg" },
+  { key: "university", title: "Everyday Street", tag: "Layered casual", img: "/occasions/university.jpg" },
+];
+
 const SHOWCASE_FRAMES = [
   {
     key: "top",
@@ -133,7 +139,7 @@ export default function Home() {
 
   return (
     <div ref={rootRef}>
-      {/* 1. HERO — Three prints, bold display lead */}
+      {/* 1. HERO — Bright Luxury Boutique Three-Print Editorial */}
       <section className="sw-container">
         <div className="sw-uneven-hero">
           <div className="sw-hero-rail-left">
@@ -185,12 +191,43 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 2. LIVE INTERACTIVE STYLIST — One live thing */}
+      {/* 2. 3-COLUMN EDITORIAL OCCASION TRIPTYCH */}
+      <section className="sw-container pb-5 mb-4" aria-label="Featured editorial occasions">
+        <div className="d-flex justify-content-between align-items-baseline mb-3" data-reveal>
+          <h2 className="sw-section-title">Dressed for the moment</h2>
+          <Link
+            to={user ? "/occasion" : "/register"}
+            style={{ fontSize: "var(--step-small)", fontWeight: 500, textDecoration: "underline", textUnderlineOffset: "4px" }}
+          >
+            Explore all occasions
+          </Link>
+        </div>
+        <div className="sw-triptych">
+          {TRIPTYCH.map((card, i) => (
+            <Link
+              key={card.key}
+              to={user ? `/suggestions?occasion=${card.key}` : "/register"}
+              className="sw-triptych-card"
+              data-reveal
+              data-delay={String(i + 1)}
+            >
+              <img src={card.img} alt={card.title} loading="lazy" />
+              <div className="sw-triptych-scrim" aria-hidden="true" />
+              <div className="sw-triptych-label">
+                <span className="sw-serif" style={{ fontSize: "1.7rem", lineHeight: 1.05 }}>{card.title}</span>
+                <span style={{ fontSize: "var(--step-small)", opacity: 0.85 }}>{card.tag}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. INTERACTIVE LIVE STYLIST — One live thing */}
       <section className="sw-live-studio" aria-label="Interactive outfit scoring preview">
         <div className="sw-container">
           <div className="sw-live-grid">
             <div>
-              <h2 className="sw-display" style={{ fontSize: "var(--step-head)", marginBottom: "1rem" }} data-reveal>
+              <h2 className="sw-serif" style={{ fontSize: "var(--step-head)", lineHeight: 1.02, marginBottom: "1rem" }} data-reveal>
                 Pick an occasion, inspect the logic.
               </h2>
               <p style={{ color: "var(--sw-ink-secondary)", maxWidth: "44ch", marginBottom: "1.75rem" }} data-reveal data-delay="1">
@@ -213,9 +250,9 @@ export default function Home() {
                 ))}
               </div>
 
-              <div className="sw-panel p-4" style={{ background: "var(--sw-bg)" }} data-reveal data-delay="3">
+              <div className="sw-panel-white p-4" data-reveal data-delay="3">
                 <div className="d-flex justify-content-between align-items-baseline gap-2 mb-2">
-                  <h3 style={{ fontSize: "var(--step-lead)", fontWeight: 400, margin: 0 }}>{activeLook.title}</h3>
+                  <h3 style={{ fontSize: "var(--step-lead)", fontWeight: 500, margin: 0 }}>{activeLook.title}</h3>
                   <span className="sw-chip sw-chip-accent sw-tabular">{activeLook.score} / 100</span>
                 </div>
                 <p style={{ color: "var(--sw-ink-secondary)", marginBottom: "1rem" }}>
@@ -236,7 +273,7 @@ export default function Home() {
 
                 <div className="d-flex flex-wrap gap-2">
                   {activeLook.reasons.map((r) => (
-                    <span key={r} className="sw-chip" style={{ background: "var(--sw-surface)" }}>
+                    <span key={r} className="sw-chip">
                       {r}
                     </span>
                   ))}
@@ -256,13 +293,13 @@ export default function Home() {
                   <div style={{ fontSize: "var(--step-small)", color: "var(--sw-ink-muted)" }}>
                     {activeLook.label} curation
                   </div>
-                  <div style={{ fontWeight: 500 }}>{activeLook.title}</div>
+                  <div style={{ fontWeight: 600, color: "var(--sw-ink)" }}>{activeLook.title}</div>
                 </div>
                 <div className="d-flex align-items-center gap-2">
                   <div className="sw-score-meter">
                     <div className="sw-score-fill" style={{ width: `${activeLook.score}%` }} />
                   </div>
-                  <span className="sw-tabular" style={{ color: "var(--sw-accent)", fontWeight: 600 }}>
+                  <span className="sw-tabular" style={{ color: "var(--sw-champagne-ink)", fontWeight: 600 }}>
                     {activeLook.score}%
                   </span>
                 </div>
@@ -272,12 +309,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. SHOWCASE — Frame run, one lifted */}
+      {/* 4. SHOWCASE — Frame Run, One Lifted */}
       <section className="sw-container sw-frame-section" aria-label="Six garment categories">
         <div className="sw-frame-layout">
           <div className="d-flex flex-column justify-content-between h-100" data-reveal>
             <div>
-              <h2 className="sw-display" style={{ fontSize: "var(--step-head)", marginBottom: "0.75rem" }}>
+              <h2 className="sw-serif" style={{ fontSize: "var(--step-head)", lineHeight: 1.02, marginBottom: "0.75rem" }}>
                 Six categories, one system.
               </h2>
               <Link
@@ -289,7 +326,7 @@ export default function Home() {
             </div>
 
             <div className="mt-4 pt-3">
-              <div style={{ fontWeight: 500, marginBottom: "0.35rem", color: "var(--sw-accent)" }}>
+              <div style={{ fontWeight: 600, marginBottom: "0.35rem", color: "var(--sw-champagne-ink)" }}>
                 {liftedFrame.name} — {liftedFrame.detail}
               </div>
               <p style={{ color: "var(--sw-ink-secondary)", margin: 0, maxWidth: "30ch" }}>
@@ -316,7 +353,7 @@ export default function Home() {
                     <img src={frame.img} alt={frame.name} loading="lazy" />
                   </div>
                   <div className="sw-frame-meta">
-                    <span style={{ color: isLifted ? "var(--sw-accent)" : "var(--sw-ink)", fontWeight: 500 }}>
+                    <span style={{ color: isLifted ? "var(--sw-champagne-ink)" : "var(--sw-ink)", fontWeight: 600 }}>
                       {frame.name}
                     </span>
                     <span style={{ color: "var(--sw-ink-muted)" }}>{frame.detail}</span>
@@ -328,7 +365,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. FINAL CTA — Last photograph, text beside */}
+      {/* 5. FINAL CTA — Full-Bleed Atelier Photograph, Text Beside */}
       <section className="sw-cta-bleed" aria-label="Get started">
         <img
           src="/editorial/cta-rack.jpg"
@@ -338,10 +375,10 @@ export default function Home() {
         />
         <div className="sw-cta-scrim" aria-hidden="true" />
         <div className="sw-cta-content">
-          <h2 className="sw-display" style={{ fontSize: "var(--step-head)", marginBottom: "1rem" }} data-reveal>
+          <h2 className="sw-serif" style={{ fontSize: "var(--step-head)", lineHeight: 1.02, color: "#ffffff", marginBottom: "1rem" }} data-reveal>
             Every piece earns its place.
           </h2>
-          <p style={{ color: "var(--sw-ink-secondary)", maxWidth: "40ch", marginBottom: "1.75rem" }} data-reveal data-delay="1">
+          <p style={{ color: "#d7d5ce", maxWidth: "40ch", marginBottom: "1.75rem" }} data-reveal data-delay="1">
             Upload a top, a bottom, and a pair of shoes to unlock scored daily looks,
             seasonal outerwear layering, and your own saved lookbook.
           </p>
@@ -353,7 +390,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. INVERTED FOOTER — Columns above, wordmark below */}
+      {/* 6. INVERTED STARK-BLACK LUXURY FOOTER */}
       <footer className="sw-footer-editorial">
         <div className="sw-container">
           <div className="row g-4">
@@ -368,7 +405,7 @@ export default function Home() {
             </div>
             <div className="col-6 col-md-3">
               <div style={{ fontWeight: 600, marginBottom: "0.6rem" }}>Scoring engine</div>
-              <div className="d-flex flex-column gap-1" style={{ fontSize: "0.94rem", color: "#3f4b46" }}>
+              <div className="d-flex flex-column gap-1" style={{ fontSize: "0.94rem", color: "#b7b5ae" }}>
                 <span>Color harmony (35 pts)</span>
                 <span>Formality match (25 pts)</span>
                 <span>Season &amp; style (25 pts)</span>
@@ -377,13 +414,13 @@ export default function Home() {
             </div>
             <div className="col-6 col-md-3">
               <div style={{ fontWeight: 600, marginBottom: "0.6rem" }}>Privacy</div>
-              <p style={{ fontSize: "0.94rem", color: "#3f4b46", margin: 0 }}>
+              <p style={{ fontSize: "0.94rem", color: "#b7b5ae", margin: 0 }}>
                 Your wardrobe stays private to your account with JWT authentication and encrypted passwords.
               </p>
             </div>
             <div className="col-6 col-md-3">
               <div style={{ fontWeight: 600, marginBottom: "0.6rem" }}>Credits</div>
-              <p style={{ fontSize: "0.875rem", color: "#3f4b46", margin: 0 }}>
+              <p style={{ fontSize: "var(--step-small)", color: "#b7b5ae", margin: 0 }}>
                 Sport photograph by Hunter Johnson (CC0 via Wikimedia Commons). Editorial wardrobe photography bespoke for Smart Wardrobe.
               </p>
             </div>
@@ -393,7 +430,7 @@ export default function Home() {
             Smart Wardrobe
           </span>
 
-          <div className="d-flex flex-wrap justify-content-between gap-2" style={{ fontSize: "var(--step-small)", color: "#3f4b46" }}>
+          <div className="d-flex flex-wrap justify-content-between gap-2" style={{ fontSize: "var(--step-small)", color: "#9c9a93" }}>
             <span>Smart Wardrobe — Personal Digital Closet</span>
             <span>Built with React, Spring Boot &amp; MySQL</span>
           </div>

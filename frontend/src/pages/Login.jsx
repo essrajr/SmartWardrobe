@@ -34,10 +34,10 @@ export default function Login() {
       <div className="sw-auth-visual">
         <img src="/editorial/hero-atelier.jpg" alt="Curated Parisian wardrobe atelier" />
         <div className="sw-auth-visual-caption">
-          <h2 className="sw-display mb-2" style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}>
+          <h2 className="sw-serif mb-2" style={{ fontSize: "clamp(2rem, 3.2vw, 2.9rem)", color: "#ffffff", lineHeight: 1.02 }}>
             Your closet, always composed.
           </h2>
-          <p className="mb-0" style={{ color: "var(--sw-ink-secondary)", maxWidth: "38ch" }}>
+          <p className="mb-0" style={{ color: "#e3e1da", maxWidth: "38ch" }}>
             Sign back in to browse your garments, color palette, and saved looks.
           </p>
         </div>
