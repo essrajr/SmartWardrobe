@@ -737,35 +737,90 @@ a:hover {
 
 .sw-cat-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
+@media (max-width: 1024px) {
+  .sw-cat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .sw-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .sw-cat-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1rem;
-  border-radius: var(--sw-radius-md);
-  background: var(--sw-surface);
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--sw-surface-muted);
   border: 1px solid var(--sw-border);
   color: var(--sw-ink);
-  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  transition: border-color 0.2s ease, box-shadow 0.25s ease, transform 0.2s ease;
 }
 
 .sw-cat-card:hover {
-  border-color: var(--sw-accent);
+  border-color: var(--sw-ink);
   color: var(--sw-ink);
+  box-shadow: var(--sw-shadow-md);
   transform: translateY(-2px);
-  box-shadow: var(--sw-shadow-sm);
+}
+
+.sw-cat-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sw-cat-card:hover .sw-cat-img {
+  transform: scale(1.05);
+}
+
+.sw-cat-bar {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0.52rem 0.6rem;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 10px rgba(23, 22, 20, 0.08);
+  border-radius: 2px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+  transition: background-color 0.2s ease;
+}
+
+.sw-cat-card:hover .sw-cat-bar {
+  background: #ffffff;
+}
+
+.sw-cat-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sw-ink);
+  line-height: 1.2;
 }
 
 .sw-cat-count {
-  font-family: var(--sw-font-display);
-  font-size: 2rem;
-  line-height: 1;
-  color: var(--sw-ink);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--sw-ink-muted);
   font-variant-numeric: tabular-nums;
+  line-height: 1.1;
 }
 
 /* Wardrobe filter toolbar */

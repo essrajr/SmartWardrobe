@@ -21,5 +21,11 @@ export const updateClothing = (id, data) => api.put(`/api/clothes/${id}`, data);
 
 export const deleteClothing = (id) => api.delete(`/api/clothes/${id}`);
 
-export const getOutfits = (occasion, season) =>
-  api.get("/api/outfits", { params: cleanParams({ occasion, season }) });
+export const getOutfits = (occasion, season, extra = {}) =>
+  api.get("/api/outfits", { params: cleanParams({ occasion, season, ...extra }) });
+
+export const getSavedOutfits = () => api.get("/api/saved-outfits");
+
+export const saveOutfit = (data) => api.post("/api/saved-outfits", data);
+
+export const deleteSavedOutfit = (id) => api.delete(`/api/saved-outfits/${id}`);

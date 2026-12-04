@@ -45,6 +45,7 @@ export default function Navbar() {
                 <NavLink className="sw-nav-link" to="/dashboard">Dashboard</NavLink>
                 <NavLink className="sw-nav-link" to="/wardrobe">My wardrobe</NavLink>
                 <NavLink className="sw-nav-link" to="/occasion">Outfits</NavLink>
+                <NavLink className="sw-nav-link" to="/saved-outfits">Saved</NavLink>
               </>
             )}
           </nav>
@@ -100,6 +101,7 @@ export default function Navbar() {
                 <NavLink className="sw-nav-link" to="/wardrobe" onClick={closeMenu}>My wardrobe</NavLink>
                 <NavLink className="sw-nav-link" to="/add" onClick={closeMenu}>Add item</NavLink>
                 <NavLink className="sw-nav-link" to="/occasion" onClick={closeMenu}>Outfits</NavLink>
+                <NavLink className="sw-nav-link" to="/saved-outfits" onClick={closeMenu}>Saved outfits</NavLink>
                 <NavLink className="sw-nav-link" to="/profile" onClick={closeMenu}>Profile ({user.firstName})</NavLink>
                 <div className="pt-2 mt-1" style={{ borderTop: "1px solid var(--sw-border)" }}>
                   <button type="button" className="sw-btn sw-btn-secondary w-100" onClick={handleLogout}>

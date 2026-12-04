@@ -1,9 +1,8 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  // Au démarrage, on relit l'utilisateur sauvegardé (s'il y en a un)
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem("user");
@@ -13,13 +12,21 @@ export function AuthProvider({ children }) {
     }
   });
 
-  // data = la réponse du backend : { token, userId, email, firstName, lastName, age }
+  // data = { token, userId, email, firstName, lastName, age }
   const saveSession = (data) => {
     const { token, ...userInfo } = data;
     localStorage.setItem("token", token);
     localStorage.setItem("user", JSON.stringify(userInfo));
     setUser(userInfo);
   };
+
+  const updateUser = useCallback((partial) => {
+    setUser((prev) => {
+      const next = { ...prev, ...partial };
+      localStorage.setItem("user", JSON.stringify(next));
+      return next;
+    });
+  }, []);
 
   const logout = () => {
     localStorage.removeItem("token");
@@ -28,7 +35,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, saveSession, logout }}>
+    <AuthContext.Provider value={{ user, saveSession, updateUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

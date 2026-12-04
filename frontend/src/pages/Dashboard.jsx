@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import ClothingCard from "../components/ClothingCard";
 import { useAuth } from "../context/AuthContext";
-import { getCategories, getClothes } from "../services/clothesService";
+import { getCategories, getClothes, getSavedOutfits } from "../services/clothesService";
 
 const QUICK_OCCASIONS = [
   { value: "university", label: "University" },
@@ -11,23 +11,34 @@ const QUICK_OCCASIONS = [
   { value: "party", label: "Party" },
 ];
 
+const CATEGORY_IMAGES = {
+  accessory: "/categories/accessory.jpg",
+  bottom: "/categories/bottom.jpg",
+  dress: "/categories/dress.jpg",
+  outerwear: "/categories/outerwear.jpg",
+  shoes: "/categories/shoes.jpg",
+  top: "/categories/top.jpg",
+};
+
 export default function Dashboard() {
   const { user } = useAuth();
   const [items, setItems] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [savedCount, setSavedCount] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getClothes(), getCategories()])
-      .then(([clothesRes, catsRes]) => {
-        if (!cancelled) {
-          setItems(clothesRes.data);
-          setCategories(catsRes.data);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setItems([]);
-      });
+    Promise.all([
+      getClothes().then((r) => r.data).catch(() => []),
+      getCategories().then((r) => r.data).catch(() => []),
+      getSavedOutfits().then((r) => r.data.length).catch(() => 0),
+    ]).then(([clothesData, catsData, savedLen]) => {
+      if (!cancelled) {
+        setItems(clothesData);
+        setCategories(catsData);
+        setSavedCount(savedLen);
+      }
+    });
     return () => {
       cancelled = true;
     };
@@ -103,6 +114,12 @@ export default function Dashboard() {
                 {stats.total === null ? "—" : Object.keys(stats.byCategory).length}
               </div>
             </div>
+            <div>
+              <div style={{ fontSize: "0.78rem", color: "var(--sw-ink-muted)" }}>Saved outfits</div>
+              <Link to="/saved-outfits" className="sw-tabular" style={{ fontWeight: 600, fontSize: "1.1rem" }}>
+                {savedCount === null ? "—" : savedCount}
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -148,27 +165,38 @@ export default function Dashboard() {
       {categories.length > 0 && (
         <section className="mb-5">
           <div className="d-flex justify-content-between align-items-center mb-3">
-            <h2 className="sw-section-title">By category</h2>
-            <Link to="/wardrobe" style={{ fontSize: "0.86rem", fontWeight: 600 }}>
+            <h2 className="sw-section-title" style={{ letterSpacing: "0.04em", textTransform: "uppercase", fontSize: "0.95rem" }}>
+              Shop your closet by category
+            </h2>
+            <Link
+              to="/wardrobe"
+              style={{ fontSize: "0.84rem", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: "4px", color: "var(--sw-ink)" }}
+            >
               View all
             </Link>
           </div>
           <div className="sw-cat-grid">
             {categories.map((cat) => {
               const count = stats.byCategory[cat.name] || 0;
+              const imgSrc = CATEGORY_IMAGES[cat.name.trim().toLowerCase()];
               return (
                 <Link
                   key={cat.id}
                   to={`/wardrobe?category=${encodeURIComponent(cat.name)}`}
                   className="sw-cat-card"
                 >
-                  <span style={{ fontSize: "0.84rem", color: "var(--sw-ink-secondary)", fontWeight: 500 }}>
-                    {cat.name}
-                  </span>
-                  <div className="d-flex align-items-baseline justify-content-between mt-3">
-                    <span className="sw-cat-count">{stats.total === null ? "—" : count}</span>
-                    <span style={{ fontSize: "0.76rem", color: "var(--sw-ink-muted)" }}>
-                      {count === 1 ? "item" : "items"}
+                  {imgSrc && (
+                    <img
+                      src={imgSrc}
+                      alt={cat.name}
+                      className="sw-cat-img"
+                      loading="lazy"
+                    />
+                  )}
+                  <div className="sw-cat-bar">
+                    <span className="sw-cat-name">{cat.name}</span>
+                    <span className="sw-cat-count">
+                      {stats.total === null ? "—" : `${count} ${count === 1 ? "item" : "items"}`}
                     </span>
                   </div>
                 </Link>

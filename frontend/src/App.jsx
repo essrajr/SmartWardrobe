@@ -10,6 +10,7 @@ import AddItem from "./pages/AddItem";
 import EditItem from "./pages/EditItem";
 import Occasion from "./pages/Occasion";
 import Suggestions from "./pages/Suggestions";
+import SavedOutfits from "./pages/SavedOutfits";
 import Profile from "./pages/Profile";
 
 const protect = (page) => <ProtectedRoute>{page}</ProtectedRoute>;
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="/edit/:id" element={protect(<EditItem />)} />
           <Route path="/occasion" element={protect(<Occasion />)} />
           <Route path="/suggestions" element={protect(<Suggestions />)} />
+          <Route path="/saved-outfits" element={protect(<SavedOutfits />)} />
           <Route path="/profile" element={protect(<Profile />)} />
           <Route path="*" element={<NotFound />} />
         </Routes>
